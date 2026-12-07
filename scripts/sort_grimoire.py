@@ -1,6 +1,28 @@
 # -*- coding: utf-8 -*-
 """把词库 grimoire.json 的每张表按语义分组重排（只调顺序，不增删条目）。"""
-import argparse, io, json, os, re, shutil, sys, time
+import argparse, functools, io, json, os, re, shutil, sys, time
+
+# ---- 中文拼音序（Windows CompareStringW，zh-CN 排序规则按拼音；不可用时回退字符串比较）----
+try:
+    _CMP = __import__("ctypes").windll.kernel32.CompareStringW
+except Exception:
+    _CMP = None
+
+def coll_cmp(a, b):
+    a = a or ""
+    b = b or ""
+    if a == b:
+        return 0
+    if _CMP:
+        r = _CMP(0x804, 0, a, -1, b, -1)  # 0x804 = zh-CN
+        if r:
+            return r - 2
+    la, lb = a.lower(), b.lower()
+    return (la > lb) - (la < lb)
+
+def label(item):
+    """界面显示的那个词：优先中文，没有中文就用英文 tag。"""
+    return (item.get("zh") or item.get("tag") or "").strip()
 
 def R(*pats):
     return [re.compile(p, re.I) for p in pats]
@@ -120,7 +142,12 @@ def sort_table(table, items):
         keyed = [(pick_color(it.get("tag"))[0], pick_color(it.get("tag"))[1], i, it) for i, it in enumerate(items)]
     else:
         keyed = [(pick_group(table, it.get("tag"))[0], pick_group(table, it.get("tag"))[1], i, it) for i, it in enumerate(items)]
-    keyed.sort(key=lambda x: (x[0], (x[3].get("tag") or "").lower(), x[2]))
+    def _cmp(A, B):
+        if A[0] != B[0]:
+            return A[0] - B[0]
+        c = coll_cmp(label(A[3]), label(B[3]))
+        return c if c else A[2] - B[2]
+    keyed.sort(key=functools.cmp_to_key(_cmp))
     return [k[3] for k in keyed], keyed
 
 def main():
