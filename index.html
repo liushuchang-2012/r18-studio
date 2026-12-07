@@ -335,6 +335,21 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .improw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--dim)}
 .improw label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
 .improw .impfile{border:1px solid var(--line2);border-radius:8px;padding:4px 10px;background:#fff}
+
+.modhead .add{border:1px dashed var(--line2);background:#fff;color:var(--acc);width:20px;height:20px;line-height:1;
+  border-radius:6px;font-size:13px;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.modhead .add:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.modchips .madd{width:100%;border:1px solid var(--acc);background:#fff;border-radius:7px;padding:5px 8px;
+  font-size:11.5px;outline:none;box-shadow:0 0 0 2px #00000008}
+.trashlist{max-height:46vh;overflow:auto;border:1px solid var(--line2);border-radius:9px}
+.trashrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.trashrow:last-child{border-bottom:0}
+.trashrow .tzh{flex:0 0 auto;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trashrow .ten{flex:1;color:var(--dim2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trashrow .tln{flex:0 0 auto;color:var(--dim2);font-size:11px}
+.trashrow button{border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer}
+.trashrow button:hover{border-color:var(--acc);color:var(--acc)}
+.trashrow .tempty{padding:14px;text-align:center;color:var(--dim2);font-size:12px;width:100%}
 </style>
 </head>
 <body>
@@ -509,16 +524,17 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
           <h2>提示词</h2>
           <span class="spacer"></span>
           <button class="ghost" id="btnReset">恢复默认</button>
+          <button class="ghost" id="btnTrash" title="删掉的词先放这里，可恢复">回收站 <b id="trashCount">0</b></button>
           <button class="ghost" id="btnHelp" title="快捷键 (?)">?</button>
         </div>
         <div id="modView">
-          <div class="modline" data-line="0"><div class="modhead"><b>行1 · 画质</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="1"><div class="modhead"><b>行2 · 人物</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="2"><div class="modhead"><b>行3 · 动作</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="3"><div class="modhead"><b>行4 · 场景光线</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="4"><div class="modhead"><b>行5 · 镜头</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="5"><div class="modhead"><b>行6 · 收尾画质</b></div><div class="modchips"></div></div>
-          <div class="modline" data-line="6"><div class="modhead"><b>负向（排除）</b></div><div class="modchips"></div></div>
+          <div class="modline" data-line="0"><div class="modhead"><b>行1 · 画质</b><button class="add" data-line="0" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="1"><div class="modhead"><b>行2 · 人物</b><button class="add" data-line="1" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="2"><div class="modhead"><b>行3 · 动作</b><button class="add" data-line="2" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="3"><div class="modhead"><b>行4 · 场景光线</b><button class="add" data-line="3" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="4"><div class="modhead"><b>行5 · 镜头</b><button class="add" data-line="4" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="5"><div class="modhead"><b>行6 · 收尾画质</b><button class="add" data-line="5" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
+          <div class="modline" data-line="6"><div class="modhead"><b>负向（排除）</b><button class="add" data-line="6" title="自己输入提示词（回车加，Esc 取消）">+</button></div><div class="modchips"></div></div>
         </div>
         <div class="pcols mod" id="pcols">
           <div>
@@ -549,6 +565,20 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
     <div class="row"><span>收藏当前大图</span><span><kbd>F</kbd></span></div>
     <div class="row"><span>打开本帮助</span><span><kbd>?</kbd></span></div>
     <button class="ghost cls" id="helpClose">知道了</button>
+  </div>
+</div>
+
+<div class="imp" id="trashModal">
+  <div class="impbox" style="width:min(680px,94vw)">
+    <h3>回收站</h3>
+    <div class="imphint">多行=按行铺开，单行=追加；也认 SD 参数文本 / JSON。「修复」会去重、中文转 tag、打码词移负向。</div>
+    <div class="trashlist" id="trashList"></div>
+    <div class="improw">
+      <span id="trashTip" style="font-size:11.5px;color:var(--dim2)"></span>
+      <span style="flex:1"></span>
+      <button class="ghost" id="trashClear">彻底清空</button>
+      <button class="gobtn" id="trashClose">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -1417,7 +1447,7 @@ function renderChips() {
     const sp = document.createElement("span"); sp.className = "chipx";
     const tx = document.createElement("span"); tx.textContent = t; sp.appendChild(tx);
     const x = document.createElement("b"); x.textContent = "×"; x.title = "从这一行删掉";
-    x.onclick = () => { a[i] = tags.filter(v => v !== t).join(", "); pSet(a); renderChips(); if (typeof renderModules === "function") renderModules(); };
+    x.onclick = () => { const pp = parseTag(t); trashPush({ tag: pp.tag, w: pp.w, line: i }); a[i] = tags.filter(v => v !== t).join(", "); pSet(a); renderChips(); if (typeof renderModules === "function") renderModules(); toast("已移到回收站：" + (zhOf(pp.tag) || pp.tag)); };
     sp.appendChild(x); box.appendChild(sp);
   });
 }
@@ -1617,7 +1647,7 @@ function renderModules() {
     box.ondragover = e => { if (!DRAG) return; e.preventDefault(); box.classList.add("over"); };
     box.ondragleave = e => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); };
     box.ondrop = e => { e.preventDefault(); box.classList.remove("over"); if (!DRAG) return; moveTag(DRAG.from, i, DRAG.tag); };
-    if (!list.length) { wrap.innerHTML = '<span style="font-size:11px;color:var(--dim2)">空 —— 从左侧词库点词加入</span>'; return; }
+    if (!list.length) { wrap.innerHTML = '<span class="ntip" style="font-size:11px;color:var(--dim2)">空</span>'; return; }
     list.forEach(t => {
       const sp = document.createElement("span");
       sp.className = "mchip" + (Math.abs(t.w - 1) > 0.001 ? " nz" : "");
@@ -1636,7 +1666,7 @@ function renderModules() {
       };
       const x = document.createElement("b");
       x.className = "x"; x.textContent = "×"; x.title = "删掉这个词";
-      x.onclick = () => { writeTags(i, readTags(i).filter(v => v.tag !== t.tag)); renderModules(); };
+      x.onclick = () => delTag(i, t);
       sp.appendChild(zn); sp.appendChild(w); sp.appendChild(x);
       sp.draggable = true;
       sp.ondragstart = e => { DRAG = { from: i, tag: t.tag }; sp.classList.add("drag"); try { e.dataTransfer.setData("text/plain", t.tag); } catch (err) {} };
@@ -1665,7 +1695,139 @@ $("#prompt").addEventListener("input", () => { if ($("#modView").classList.conta
 $("#negative").addEventListener("input", () => { if ($("#modView").classList.contains("on")) renderModules(); });
 loadZH();
 setPvMode("mod");
+
+/* ---------------- 回收站（删词不真删）+ 自定义提示词 ---------------- */
+const TRASH_KEY = "studio.trash";
+let TRASH = [];
+try { const j = JSON.parse(localStorage.getItem(TRASH_KEY) || "[]"); if (Array.isArray(j)) TRASH = j; } catch (e) { TRASH = []; }
+function lineLabel(i) { return i === 6 ? "负向" : ("第" + (i + 1) + "行"); }
+function trashSave() {
+  try { localStorage.setItem(TRASH_KEY, JSON.stringify(TRASH.slice(0, 200))); } catch (e) {}
+  const c = $("#trashCount"); if (c) c.textContent = TRASH.length;
+  const t = $("#trashTip"); if (t) t.textContent = TRASH.length ? ("共 " + TRASH.length + " 条，点“恢复”塞回原来那一行") : "";
+}
+function trashPush(e) {
+  if (!e || !e.tag) return;
+  TRASH.unshift({ tag: e.tag, w: (e.w == null ? 1 : +e.w), line: (e.line == null ? 0 : +e.line), ts: Date.now() });
+  if (TRASH.length > 200) TRASH.length = 200;
+  trashSave();
+}
+function delTag(i, t) {
+  trashPush({ tag: t.tag, w: t.w, line: i });
+  writeTags(i, readTags(i).filter(v => v.tag !== t.tag));
+  renderModules();
+  toast("已移到回收站：" + (zhOf(t.tag) || t.tag) + " · 点标题栏「回收站」可恢复");
+}
+function renderTrash() {
+  const box = $("#trashList"); if (!box) return;
+  box.innerHTML = "";
+  if (!TRASH.length) {
+    const d = document.createElement("div"); d.className = "tempty"; d.textContent = "回收站是空的";
+    box.appendChild(d); trashSave(); return;
+  }
+  TRASH.forEach((e, idx) => {
+    const row = document.createElement("div"); row.className = "trashrow";
+    const zh = document.createElement("span"); zh.className = "tzh"; zh.textContent = (zhOf(e.tag) || e.tag); zh.title = e.tag;
+    const en = document.createElement("span"); en.className = "ten"; en.textContent = e.tag + (Math.abs((e.w || 1) - 1) > 0.001 ? " :" + e.w : "");
+    const ln = document.createElement("span"); ln.className = "tln"; ln.textContent = lineLabel(e.line);
+    const rb = document.createElement("button"); rb.textContent = "恢复"; rb.onclick = () => restoreTrash(idx);
+    const db = document.createElement("button"); db.textContent = "彻底删除";
+    db.onclick = () => { TRASH.splice(idx, 1); trashSave(); renderTrash(); };
+    row.appendChild(zh); row.appendChild(en); row.appendChild(ln); row.appendChild(rb); row.appendChild(db);
+    box.appendChild(row);
+  });
+  trashSave();
+}
+function restoreTrash(idx) {
+  const e = TRASH[idx]; if (!e) return;
+  const i = (e.line >= 0 && e.line <= 6) ? e.line : 0;
+  const arr = readTags(i);
+  if (!arr.some(x => x.tag === e.tag)) arr.push({ tag: e.tag, w: (e.w == null ? 1 : +e.w) });
+  writeTags(i, arr);
+  TRASH.splice(idx, 1); trashSave(); renderTrash(); renderModules();
+  toast("已恢复：" + (zhOf(e.tag) || e.tag) + " → " + lineLabel(i));
+}
+function openTrash() { renderTrash(); const m = $("#trashModal"); if (m) m.classList.add("on"); }
+
+let ZH2EN = null;
+function zh2enIndex() {
+  if (ZH2EN) return ZH2EN;
+  const m = {};
+  for (const sh in GRIM) for (const it of (GRIM[sh] || [])) { if (it && it.zh && !m[it.zh]) m[it.zh] = it.tag; }
+  ZH2EN = m; return m;
+}
+function tagFromText(s) {
+  const q = String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!q) return "";
+  for (const sh in GRIM) for (const it of (GRIM[sh] || [])) { if (it && it.tag && it.tag.toLowerCase() === q) return it.tag; }
+  const m = zh2enIndex();
+  if (m[s.trim()]) return m[s.trim()];
+  let hit = "";
+  for (const k in m) { if (k.indexOf(s.trim()) >= 0) { hit = m[k]; break; } }
+  return hit || s.trim();
+}
+function parseCustom(s) {
+  let t = String(s || "").trim();
+  if (!t) return null;
+  let w = 1, m = t.match(/^\((.*):([\d.]+)\)$/);
+  if (m) { t = m[1]; w = +m[2]; }
+  else { m = t.match(/^(.*?):\s*([\d.]+)$/); if (m) { t = m[1]; w = +m[2]; } }
+  t = t.replace(/[()]/g, "").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  w = Math.max(0, Math.min(1.5, isFinite(w) ? w : 1));
+  return { tag: tagFromText(t), w: w };
+}
+function openAdd(i) {
+  const box = document.querySelector('#modView .modline[data-line="' + i + '"]');
+  if (!box) return;
+  const wrap = box.querySelector(".modchips");
+  const prev = wrap.querySelector(".madd");
+  if (prev) { prev.focus(); return; }
+  const ntip = wrap.querySelector(".ntip"); if (ntip) ntip.style.display = "none";
+  const inp = document.createElement("input");
+  inp.className = "madd";
+  inp.spellcheck = false;
+  inp.placeholder = (i === 6 ? "负向词" : "自定义提示词") + "：回车加入（支持 中文 / 词:1.2 / (词:1.3)）";
+  wrap.appendChild(inp);
+  setTimeout(() => inp.focus(), 0);
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; inp.remove(); };
+  const commit = (chain) => {
+    if (closed) return;
+    const v = inp.value.trim();
+    if (!v) { close(); renderModules(); return; }
+    const p = parseCustom(v);
+    if (!p) { close(); renderModules(); return; }
+    const arr = readTags(i);
+    if (arr.some(x => x.tag.toLowerCase() === p.tag.toLowerCase())) { toast("这一行已有：" + (zhOf(p.tag) || p.tag)); inp.value = ""; return; }
+    if (i !== 6 && typeof isCensorTag === "function" && isCensorTag(p.tag)) { close(); addNegTag(p.tag); return; }
+    arr.push(p); writeTags(i, arr);
+    if (chain) { inp.value = ""; closed = true; renderModules(); openAdd(i); toast("已加入：" + (zhOf(p.tag) || p.tag)); }
+    else { close(); renderModules(); toast("已加入：" + (zhOf(p.tag) || p.tag)); }
+  };
+  inp.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); commit(true); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); renderModules(); }
+  };
+  inp.onblur = () => { setTimeout(() => { if (!closed && document.activeElement !== inp) commit(false); }, 150); };
+}
+{
+  const tm = $("#trashModal");
+  if (tm) {
+    tm.onclick = e => { if (e.target === tm) tm.classList.remove("on"); };
+    const tc = $("#trashClose"); if (tc) tc.onclick = () => tm.classList.remove("on");
+    const cl = $("#trashClear"); if (cl) cl.onclick = () => {
+      if (!TRASH.length) { toast("回收站是空的"); return; }
+      TRASH = []; trashSave(); renderTrash(); toast("回收站已清空");
+    };
+  }
+  const bt = $("#btnTrash"); if (bt) bt.onclick = openTrash;
+  document.querySelectorAll("#modView .modhead .add").forEach(b => { b.onclick = () => openAdd(+b.dataset.line); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && tm && tm.classList.contains("on")) tm.classList.remove("on"); });
+  trashSave();
+}
 </script>
+
 <div class="imp" id="imp">
   <div class="impbox">
     <h3>导入英文 / 修复</h3>

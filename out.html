@@ -27,14 +27,14 @@ button{font:inherit;cursor:pointer;border-radius:8px}
 .primary{background:var(--acc);color:#fff;border:0;height:40px;font-size:13.5px;font-weight:600}
 .primary:disabled{opacity:.55}
 main{display:grid;grid-template-columns:300px 1fr;gap:0;height:calc(100vh - 56px)}
-aside{width:318px;flex:none;border-right:1px solid var(--line);background:var(--bg2);overflow-y:auto;padding:14px 16px 12px}
+aside{width:318px;flex:none;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0}
 .sec{margin-bottom:16px}
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
 .sec-h h2{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);font-weight:600}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .sizes button{background:var(--panel);border:1px solid var(--line2);height:26px;padding:0 9px;font-size:11.5px}
 .sizes button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
-.field{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--dim);margin:9px 0 3px}
+.field{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--dim);margin:7px 0 2px}
 input[type=range]{width:100%;accent-color:var(--acc)}
 input[type=number],select{height:30px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);
   padding:0 8px;font-size:12px;color:var(--txt);width:100%}
@@ -115,6 +115,54 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
 .loras .lora .w{flex:none;margin-right:2px}
 .loras{padding-right:2px}
 .card,.grid{min-width:0}
+
+.imp{position:fixed;inset:0;background:#00000055;display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+.imp.on{display:flex}
+.impbox{background:var(--panel);border:1px solid var(--line2);border-radius:14px;width:520px;max-width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px #00000026}
+.imphead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.randbody{padding:12px 14px;overflow-y:auto}
+.rlbl{font-size:11px;color:var(--dim2);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.rline{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.rline .tilde{color:var(--dim2);font-size:11px}
+.randbody textarea{width:100%;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12px;line-height:1.5;resize:vertical;background:#fff;color:var(--txt)}
+.impfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.rsum{font-size:11px;color:var(--dim2)}
+.gobtn{background:var(--acc);color:#fff;border:0;height:30px;padding:0 14px;font-size:12px;font-weight:600;border-radius:8px}
+.rline select{width:auto;height:28px}
+.smpck{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:2px 8px;background:#fff}
+
+.ascroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 6px}
+.foot{flex:none;position:static;margin:0;box-shadow:none;border-top:1px solid var(--line);padding:10px 14px 12px;background:var(--bg2)}
+.sec{margin-bottom:9px}
+.sec:last-of-type{margin-bottom:0}
+.drop{min-height:54px}
+.loras{max-height:96px}
+.empty{padding:34px 0;font-size:11.5px}
+.genbtn{display:flex;gap:6px}
+#rPrev{background:#faf8f5;border:1px dashed var(--line2);border-radius:8px;padding:7px 9px;font-size:11px;line-height:1.5;color:var(--dim);max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:4px}
+.rrow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:10px 0 2px}
+.rrow span{font-size:11px;color:var(--dim2)}
+#frame,#sampler{font-size:11px;padding:5px 22px 5px 6px}
+.grid2{gap:8px}
+#den,#steps{width:100%}
+.grid:empty{display:flex;align-items:center;justify-content:center}
+.grid:empty::after{content:"还没有图 —— 左边设好参数，点「生成」\A参考图重绘要先把参考图拖进来";white-space:pre;text-align:center;color:var(--dim2);font-size:12.5px;line-height:2.2;padding:40px 0}
+.rhint{font-size:11px;color:var(--dim2);margin:3px 0 2px;line-height:1.6}
+.rsec{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);margin:12px 0 4px;border-top:1px solid var(--line);padding-top:10px}
+.prow{display:grid;grid-template-columns:92px 58px 10px 58px minmax(0,1fr);align-items:center;gap:6px;margin:5px 0}
+.prow .ck{display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;color:var(--dim)}
+.prow input[type=number]{height:26px;width:100%;padding:0 6px}
+.prow .d{font-size:11px;color:var(--dim2)}
+.ghost.acc{color:var(--acc);border-color:var(--acc)}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:34px;align-content:flex-start;max-height:104px;overflow-y:auto}
+.rchips:empty::after{content:"空的 —— 下面输入框加词";font-size:11px;color:var(--dim2);padding:2px 2px}
+.rchip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 7px;border:1px solid var(--line2);border-radius:6px;background:#fbf9f6;font-size:11.5px;color:var(--txt)}
+.rchip b{display:inline-flex;width:14px;height:14px;align-items:center;justify-content:center;border-radius:3px;color:var(--dim2);font-weight:400;cursor:pointer}
+.rchip b:hover{background:#efe6dd;color:var(--acc)}
+.radd{display:flex;gap:5px;margin-top:5px}
+.radd input{flex:1;height:26px;font-size:11.5px}
+.radd .mini{height:26px}
+.rchip .zht{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -124,23 +172,25 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
   <select id="modelSel" style="width:280px;height:28px;padding:0 22px 0 9px;font-size:11.5px"></select>
   <span class="spacer"></span>
   <button class="ghost" onclick="location.href='/index.html'">← 回选词台</button>
+  <button class="ghost" id="btnRand" title="每张换一套参数（工作流）">🎲 随机</button>
   <button class="ghost" id="btnOpen">打开目录</button>
 </header>
 
 <main>
   <aside>
+    <div class="ascroll">
     <div class="sec">
       <div class="sec-h"><h2>模式</h2></div>
       <div class="row">
         <button class="ghost" data-mode="img2img" id="m-i">参考图重绘</button>
-        <button class="ghost" data-mode="txt2img" id="m-t">纯文生图</button>
+        <button class="ghost" data-mode="txt2img" id="m-t">文生图</button>
       </div>
     </div>
 
-    <div class="sec">
+    <div class="sec" id="secRef">
       <div class="sec-h"><h2>参考图</h2><span class="t" id="refState">无参考图</span></div>
       <div class="drop" id="drop">
-        <div class="ph">点击 / 拖入 / <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴</div>
+        <div class="ph">点击 / 拖入 / <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
       </div>
       <input type="file" id="file" accept="image/*" hidden />
       <div class="refbar">
@@ -169,7 +219,7 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
         <div><span class="lbl">宽</span><input type="number" id="w" min="256" max="1024" step="64"></div>
         <div><span class="lbl">高</span><input type="number" id="h" min="256" max="1024" step="64"></div>
         <div><span class="lbl">张数</span>
-          <select id="count" title="选「∞ 一直跑」会一张接一张出，直到你按停止"><option>1</option><option>2</option><option>3</option><option>4</option><option value="0">∞ 一直跑</option></select>
+          <select id="count" title="∞ = 一张接一张，直到按停"><option>1</option><option>2</option><option>3</option><option>4</option><option value="0">∞ 一直跑</option></select>
         </div>
       </div>
     </div>
@@ -180,24 +230,22 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
       <input type="range" id="den" min="0.30" max="0.95" step="0.01">
       <div class="field"><span>迭代步数</span><b id="stepsV">12</b></div>
       <input type="range" id="steps" min="6" max="30" step="1">
-      <div class="grid2" style="margin-top:8px">
+      <div class="grid2" style="margin-top:6px">
         <div><span class="lbl">CFG</span><input type="number" id="cfg" min="1" max="15" step="0.5"></div>
         <div><span class="lbl">Seed</span><input type="number" id="seed" step="1"></div>
       </div>
-      <div style="margin-top:8px"><span class="lbl">构图</span>
-        <select id="frame">
+      <div class="grid2" style="margin-top:6px">
+        <div><span class="lbl">构图</span><select id="frame">
           <option value="">跟随提示词</option>
           <option value="close">特写（脸大）</option>
           <option value="upper">上半身</option>
           <option value="half">半身（到腿）</option>
           <option value="full">全身</option>
-        </select>
-      </div>
-      <div style="margin-top:8px"><span class="lbl">采样器</span>
-        <select id="sampler">
+        </select></div>
+        <div><span class="lbl">采样器</span><select id="sampler">
           <option>DPM++ 2M Karras</option><option>DPM++ 2M</option>
           <option>Euler a</option><option>Euler</option><option>UniPC</option>
-        </select>
+        </select></div>
       </div>
     </div>
 
@@ -211,6 +259,7 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
       </div>
     </div>
 
+    </div>
     <div class="foot">
       <div class="prog"><b id="bar"></b></div>
       <div class="stat"><span id="stat">就绪</span><span id="eta"></span></div>
@@ -218,7 +267,7 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
         <button class="primary" id="go" style="flex:1">生成</button>
         <button class="ghost" id="stop" style="height:40px">■ 停止</button>
       </div>
-      <button class="ghost" id="prev" style="width:100%;margin-top:6px">低清预览（看构图）</button>
+      <button class="ghost" id="prev" style="width:100%;margin-top:6px;height:30px">低清预览</button>
     </div>
   </aside>
 
@@ -256,11 +305,39 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
   </div>
 </div>
 
+
+<div class="imp" id="randModal">
+  <div class="impbox">
+    <div class="imphead"><b>随机 · 工作流</b><span style="flex:1"></span><button class="ghost" id="randClose">关闭</button></div>
+    <div class="randbody">
+      <label class="ck" style="font-weight:600"><input type="checkbox" id="rOn"> 每张都换一套参数</label>
+      <div class="rhint">每张重新抽：随机词 · 权重 · 种子 · 步数 / CFG</div>
+      <div class="rsec">提示词</div>
+      <div class="rlbl">必定出现<span class="d">每张都带</span></div>
+      <div class="rchips" id="rMustChips"></div>
+      <div class="radd"><input type="text" id="rMustAdd" placeholder="加一个词，回车"><button class="mini" id="rMustBtn">+</button></div>
+      <div class="rlbl">随机池<span class="d">每张抽</span><input type="number" id="rPick" min="1" max="12" style="width:50px;height:24px;padding:0 5px">个<span style="flex:1"></span><button class="mini" id="rPoolFill">用当前提示词</button></div>
+      <div class="rchips" id="rPoolChips"></div>
+      <div class="radd"><input type="text" id="rPoolAdd" placeholder="加一个词，回车"><button class="mini" id="rPoolBtn">+</button></div>
+      <div class="rsec">参数</div>
+      <div class="prow"><label class="ck"><input type="checkbox" id="rWOn">权重</label><input type="number" id="rWMin" step="0.05" min="0.3" max="1.5"><span class="d">–</span><input type="number" id="rWMax" step="0.05" min="0.3" max="1.5"><select id="rWScope"><option value="picked">只改抽到的词</option><option value="all">所有词都改</option></select></div>
+      <div class="prow"><label class="ck"><input type="checkbox" id="rSOn">步数</label><input type="number" id="rSMin"><span class="d">–</span><input type="number" id="rSMax"><span></span></div>
+      <div class="prow"><label class="ck"><input type="checkbox" id="rCOn">CFG</label><input type="number" id="rCMin" step="0.5"><span class="d">–</span><input type="number" id="rCMax" step="0.5"><span></span></div>
+      <div class="prow"><span class="d" style="font-size:11.5px;color:var(--dim)">种子</span><select id="rSeed" style="grid-column:2/6"><option value="random">每张随机</option><option value="inc">从起始值递增</option><option value="fix">固定不变</option></select></div>
+      <div class="rrow"><span>这套设置会拼出什么</span><button class="mini" id="rRoll">骰一次</button></div>
+      <div id="rPrev">点「骰一次」预览（不改动现有配置）</div>
+    </div>
+    <div class="impfoot"><span class="rsum" id="rSum"></span><span style="flex:1"></span><button class="ghost" id="randReset">重置</button><button class="gobtn" id="randSave" style="height:28px">保存</button></div>
+  </div>
+</div>
 <script>
 const $ = s => document.querySelector(s);
 const S = { mode: "img2img", ref: "", job: null, result: [], history: [], tab: "result", lb: 0, favOnly: false, sel: false, picked: new Set() };
-const KEY = "studio.v5";
-function P() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+const KEY = "studio.v6", KEY_OLD = "studio.v5";
+function P() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  try { return JSON.parse(localStorage.getItem(KEY_OLD) || "{}"); } catch (e) { return {}; }
+}
 function save() {
   const d = P();
   d.den = $("#den").value; d.steps = $("#steps").value;
@@ -285,6 +362,7 @@ function load() {
 }
 function syncSel() {
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b.dataset.mode === S.mode));
+  const sr = $("#secRef"); if (sr) sr.style.display = S.mode === "img2img" ? "" : "none";
   document.querySelectorAll(".sizes button").forEach(b => {
     b.classList.toggle("on", +b.dataset.w === +$("#w").value && +b.dataset.h === +$("#h").value);
   });
@@ -344,8 +422,15 @@ function fillImgs() {
   document.querySelectorAll("img[data-file]").forEach(img => {
     const n = img.dataset.file;
     img.onerror = () => {
-      const p = document.createElement("div"); p.className = "ph"; p.textContent = "读不到 · 点刷新";
-      img.parentElement.appendChild(p); img.remove();
+      if (!S.missing) S.missing = new Set();
+      S.missing.add(n);
+      const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = "已删除";
+      img.parentElement.appendChild(ph); img.remove();
+      clearTimeout(S.missT);
+      S.missT = setTimeout(() => {
+        const gone = [...(S.missing || [])]; if (!gone.length) return;
+        S.missing = new Set(); gone.forEach(dropName); renderGrid();
+      }, 300);
     };
     const want = "/files/" + encodeURIComponent(n);
     if (img.dataset.src !== want) { img.dataset.src = want; img.src = want; }
@@ -367,6 +452,14 @@ function setSelMode(on) {
   $("#selDel").textContent = "删除所选(0)";
   renderGrid();
 }
+function dropName(nm){
+  const key = x => (x.file || x.name || x);
+  S.result = (S.result || []).filter(x => key(x) !== nm);
+  S.history = (S.history || []).filter(x => key(x) !== nm);
+  const a = $("#nResult"), b = $("#nHist");
+  if (a) a.textContent = S.result.length;
+  if (b) b.textContent = S.history.length;
+}
 async function deletePicked() {
   const names = [...(S.picked || [])];
   if (!names.length) { toast("先勾选要删的图"); return; }
@@ -379,12 +472,12 @@ async function deletePicked() {
     } catch (e) {}
   }
   S.picked = new Set();
-  S.result = (S.result || []).filter(x => !names.includes(x.file || x.name || x));
+  names.forEach(dropName);
+  renderGrid();
   await loadHistory();
   renderGrid();
-  $("#nResult").textContent = S.result.length;
   const d = $("#selDel"); if (d) d.textContent = "删除所选(0)";
-  toast("已删除 " + ok + " 张");
+  toast("已移入回收站 " + ok + " 张");
 }
 function renderGrid() {
   const g = $("#grid");
@@ -487,8 +580,11 @@ $("#lbPrev").onclick = () => { const l = curList(); S.lb = (S.lb - 1 + l.length)
 $("#lbNext").onclick = () => { const l = curList(); S.lb = (S.lb + 1) % l.length; showLb(); };
 $("#lbDel").onclick = async () => {
   if (!confirm("删除这张图？")) return;
-  await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: S.lbName }) });
-  $("#lb").classList.remove("on"); loadHistory(); renderGrid();
+  try {
+    await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: S.lbName }) });
+  } catch (e) {}
+  dropName(S.lbName);
+  $("#lb").classList.remove("on"); renderGrid(); loadHistory(); toast("已移入回收站");
 };
 $("#lbFav").onclick = async () => {
   const cur = !!(S.lbMeta && S.lbMeta.fav);
@@ -628,7 +724,7 @@ function payload(preview) {
     loras: d.loras || [], denoise: +$("#den").value, steps: +$("#steps").value,
     width: +$("#w").value, height: +$("#h").value, cfg: +$("#cfg").value,
     sampler: $("#sampler").value, frame: $("#frame").value, seed: +$("#seed").value,
-    count: preview ? 1 : (isLoop() ? 1 : +$("#count").value),
+    count: preview ? 1 : (RAND.on ? 1 : (isLoop() ? 1 : +$("#count").value)),
     ad_face: $("#adFace").checked, ad_hand: $("#adHand").checked,
     faceswap: $("#expand").checked, strict: $("#strict").checked,
     preview: !!preview, force: true
@@ -636,7 +732,8 @@ function payload(preview) {
 }
 let timer = null;
 async function generate(preview) {
-  const body = payload(preview);
+  let body = payload(preview);
+  if (RAND.on && !preview) { body = applyRand(body, S.randIdx || 0); S.randIdx = (S.randIdx || 0) + 1; }
   if (!body.prompt.trim()) { toast("提示词是空的 —— 先去选词台选词"); return; }
   if (S.mode === "img2img" && !S.ref) { toast("参考图重绘需要参考图（在选词台选）"); return; }
   $("#go").disabled = true; $("#stat").textContent = "提交中…";
@@ -703,10 +800,13 @@ async function poll() {
       renderGrid(); loadHistory();
     }
     $("#nResult").textContent = S.result.length;
+    if (RAND.on && !isLoop() && !S.loopStop && j.state === "finished" && (S.randLeft || 0) > 0) {
+      S.randLeft--; setTimeout(() => { if (!S.loopStop) generate(false); }, 500);
+    }
     if (isLoop() && !S.loopStop && j.state === "finished") {
       $("#stat").textContent = "∞ 循环中 · 已完成 " + S.result.length + " 张，接着出下一张…";
       const sd = $("#seed");
-      if (sd && +sd.value >= 0) sd.value = +sd.value + 1;
+      if (sd && +sd.value >= 0 && RAND.seedMode !== "random") sd.value = +sd.value + 1;
       setTimeout(() => { if (!S.loopStop && isLoop()) generate(false); }, 700);
     } else if (S.loopStop) {
       S.loopStop = false;
@@ -714,7 +814,11 @@ async function poll() {
     }
   }
 }
-$("#go").onclick = () => generate(false);
+$("#go").onclick = () => {
+  S.randIdx = 0;
+  S.randLeft = RAND.on ? Math.max(0, (isLoop() ? 0 : (+$("#count").value || 1)) - 1) : 0;
+  generate(false);
+};
 $("#prev").onclick = () => generate(true);
 {
   const cnt = $("#count"), st = $("#stop");
@@ -730,6 +834,186 @@ $("#stop").onclick = async () => {
 
 load(); refreshStatus(); setInterval(refreshStatus, 8000); loadHistory();
 if (location.hash === "#history") { S.tab = "history"; document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === "history")); renderGrid(); }
+
+/* --- rand-core --- */
+const RKEY = "studio.rand";
+const RDEF = {on:false,must:"",pool:"",pick:3,wOn:true,wMin:0.8,wMax:1.3,wScope:"picked",seedMode:"random",sOn:false,sMin:12,sMax:20,cOn:false,cMin:5,cMax:8};
+let RAND = (function(){ const o=Object.assign({},RDEF); try{ const j=JSON.parse(localStorage.getItem(RKEY)||"{}"); Object.keys(j).forEach(function(k){ if(k in o) o[k]=j[k]; }); }catch(e){} return o; })();
+function randSave(){ try{ localStorage.setItem(RKEY, JSON.stringify(RAND)); }catch(e){} }
+let ZHR = null;
+function zhRev(){ if(ZHR) return ZHR; ZHR={}; const m=(typeof window!=="undefined"&&window.ZHMAP)||{};
+  Object.keys(m).forEach(function(k){ const full=String(m[k]||"").trim(); const first=full.split("/")[0].trim();
+    if(full && !ZHR[full]) ZHR[full]=k; if(first && !ZHR[first]) ZHR[first]=k; });
+  return ZHR; }
+function splitTags(s){ return String(s||"").split(/[\n,，;；]+/).map(function(x){return x.trim();}).filter(Boolean); }
+function toTag(w){ const t=String(w||"").trim(); const r=zhRev(); if(r[t]) return r[t];
+  if(/^[\x20-\x7e]+$/.test(t)) return t;
+  for(const zh in r){ if(zh.indexOf(t)>=0 || t.indexOf(zh)>=0) return r[zh]; }
+  return t; }
+function stripW(t){ return String(t).replace(/^\(+/,"").replace(/\)+$/,"").replace(/:([\d.]+)\)?$/,"").trim(); }
+function cleanTag(t){ return stripW(t).replace(/[()]/g,"").trim(); }
+function rnd(a,b){ a=+a; b=+b; if(!(a>0))a=0.8; if(!(b>0))b=1.3; const lo=Math.min(a,b), hi=Math.max(a,b); return lo+Math.random()*(hi-lo); }
+function fmtW(x){ x=Math.max(0,Math.min(1.5,x)); return String(Math.round(x*100)/100); }
+function pickN(arr,n){ const cp=arr.slice(); const out=[]; n=Math.min(Math.max(1,n|0),cp.length); for(let i=0;i<n&&cp.length;i++) out.push(cp.splice(Math.floor(Math.random()*cp.length),1)[0]); return out; }
+function applyRand(body,i){
+  if(!RAND.on) return body;
+  const must=splitTags(RAND.must).map(toTag);
+  const pool=splitTags(RAND.pool).map(toTag);
+  const picked=pool.length?pickN(pool,+RAND.pick||1):[];
+  const wOn=!!RAND.wOn, lo=+RAND.wMin||0.8, hi=+RAND.wMax||1.3;
+  const pickedSet={}; picked.forEach(function(t){ pickedSet[cleanTag(t).toLowerCase()]=1; });
+  if(wOn){
+    body.prompt=String(body.prompt||"").split("\n").map(function(line){
+      return line.split(",").map(function(seg){
+        const raw=seg.trim(); if(!raw) return raw;
+        const base=cleanTag(raw); if(!base) return raw;
+        const isPicked=!!pickedSet[base.toLowerCase()];
+        const hasW=/:[\d.]+\)?$/.test(raw);
+        if(RAND.wScope==="picked" ? !isPicked : !(hasW||isPicked)) return raw;
+        return "("+base+":"+fmtW(rnd(lo,hi))+")";
+      }).join(", ");
+    }).join("\n");
+  }
+  const extra=must.concat(picked).map(function(t){ const b=cleanTag(t); if(!b) return ""; return wOn? "("+b+":"+fmtW(rnd(lo,hi))+")" : b; }).filter(Boolean);
+  if(extra.length) body.prompt=String(body.prompt||"").replace(/\s+$/,"")+"\n"+extra.join(", ");
+  const sd=$("#seed"); const baseSeed=sd?+sd.value:-1;
+  if(RAND.seedMode==="random") body.seed=-1;
+  else if(RAND.seedMode==="inc") body.seed=(baseSeed>=0?baseSeed:1)+i;
+  else body.seed=baseSeed>=0?baseSeed:0;
+  if(RAND.sOn) body.steps=Math.round(rnd(+RAND.sMin||12,+RAND.sMax||20));
+  if(RAND.cOn) body.cfg=Math.round(rnd(+RAND.cMin||5,+RAND.cMax||8)*2)/2;
+  return body;
+}
+/* --- end rand-core --- */
+
+
+/* ---------- 随机面板 ---------- */
+function randSum(){
+  const b=$("#btnRand"); if(!b) return;
+  b.classList.toggle("acc", !!RAND.on);
+  if(!RAND.on){ $("#rSum").textContent="关着 —— 勾上就每张换参数"; b.textContent="🎲 随机"; return; }
+  const p=[];
+  const mu=splitTags(RAND.must).length, po=splitTags(RAND.pool).length;
+  if(mu) p.push("必"+mu);
+  if(po) p.push("池"+po+"抽"+(+RAND.pick||1));
+  p.push(RAND.wOn? "权重"+RAND.wMin+"–"+RAND.wMax+(RAND.wScope==="picked"?"(抽到的)":"(全部)") : "权重固定");
+  p.push("种子"+({random:"随机",inc:"递增",fix:"固定"}[RAND.seedMode]||"随机"));
+  if(RAND.sOn) p.push("步"+RAND.sMin+"–"+RAND.sMax);
+  if(RAND.cOn) p.push("CFG"+RAND.cMin+"–"+RAND.cMax);
+  $("#rSum").textContent=p.join(" · ");
+  b.textContent="🎲 随机·开";
+}
+function curPromptTags(){
+  const d = P();
+  return splitTags(String(d.prompt||"")).map(cleanTag).filter(Boolean);
+}
+function zhTag(t){
+  const m = (typeof window !== "undefined" && window.ZHMAP) || {};
+  const raw = String(t || "");
+  const v = m[raw.toLowerCase()] || m[raw] || m[cleanTag(raw).toLowerCase()];
+  if (!v) return "";
+  return String(v).split("/")[0].trim();
+}
+function rChips(key){
+  const box = $("#" + (key==="must" ? "rMustChips" : "rPoolChips"));
+  if(!box) return;
+  const arr = splitTags(RAND[key]);
+  box.innerHTML = "";
+  arr.forEach(function(t, i){
+    const sp = document.createElement("span");
+    sp.className = "rchip";
+    const zh = zhTag(t);
+    const lb = document.createElement("span"); lb.className = "zht"; lb.textContent = zh || t;
+    if (zh) sp.title = t;
+    sp.appendChild(lb);
+    const x = document.createElement("b");
+    x.textContent = "×";
+    x.title = "删掉";
+    x.onclick = function(){
+      const a2 = splitTags(RAND[key]); a2.splice(i, 1);
+      RAND[key] = a2.join(", "); randSave(); rChips(key); randSum();
+    };
+    sp.appendChild(x);
+    box.appendChild(sp);
+  });
+}
+function rAdd(key, text){
+  const add = splitTags(text).map(cleanTag).filter(Boolean);
+  if(!add.length) return;
+  const a2 = splitTags(RAND[key]);
+  const low = a2.map(function(x){ return x.toLowerCase(); });
+  add.forEach(function(t){ if(low.indexOf(t.toLowerCase()) < 0) { a2.push(t); low.push(t.toLowerCase()); } });
+  RAND[key] = a2.join(", ");
+  randSave(); rChips(key); randSum();
+}
+function randFill(){
+  $("#rOn").checked = !!RAND.on;
+  $("#rPick").value = +RAND.pick || 3;
+  $("#rWOn").checked = !!RAND.wOn;
+  $("#rWMin").value = +Number(RAND.wMin).toFixed(2);
+  $("#rWMax").value = +Number(RAND.wMax).toFixed(2);
+  $("#rWScope").value = RAND.wScope || "picked";
+  $("#rSOn").checked = !!RAND.sOn; $("#rSMin").value = Math.round(RAND.sMin); $("#rSMax").value = Math.round(RAND.sMax);
+  $("#rCOn").checked = !!RAND.cOn; $("#rCMin").value = +Number(RAND.cMin).toFixed(1); $("#rCMax").value = +Number(RAND.cMax).toFixed(1);
+  $("#rSeed").value = RAND.seedMode || "random";
+  rChips("must"); rChips("pool");
+  randSum();
+}
+function randRead(){
+  RAND.on = $("#rOn").checked;
+  RAND.pick = +$("#rPick").value || 1;
+  RAND.wOn = $("#rWOn").checked;
+  RAND.wMin = +$("#rWMin").value || 0.8;
+  RAND.wMax = +$("#rWMax").value || 1.3;
+  RAND.wScope = $("#rWScope").value;
+  RAND.sOn = $("#rSOn").checked; RAND.sMin = +$("#rSMin").value || 12; RAND.sMax = +$("#rSMax").value || 20;
+  RAND.cOn = $("#rCOn").checked; RAND.cMin = +$("#rCMin").value || 5; RAND.cMax = +$("#rCMax").value || 8;
+  RAND.seedMode = $("#rSeed").value;
+  randSave(); randSum();
+}
+function fillPoolFromPrompt(){
+  const tags = curPromptTags();
+  if(!tags.length) { toast("当前提示词是空的 —— 先去选词台选词"); return; }
+  RAND.pool = tags.join(", ");
+  randSave(); rChips("pool"); randSum();
+  toast("已用当前提示词填了 " + tags.length + " 个词");
+}
+function openRand(){
+  if(!splitTags(RAND.pool).length) { const t = curPromptTags(); if(t.length) { RAND.pool = t.join(", "); randSave(); } }
+  randFill();
+  $("#randModal").classList.add("on");
+}
+$("#btnRand").onclick = openRand;
+$("#randClose").onclick = function(){ randRead(); $("#randModal").classList.remove("on"); };
+$("#randSave").onclick = function(){ randRead(); $("#randModal").classList.remove("on"); toast(RAND.on ? "随机已开：每张换一套参数" : "随机已关"); };
+$("#randReset").onclick = function(){ RAND = Object.assign({}, RDEF); randSave(); randFill(); };
+$("#randModal").onclick = function(e){ if(e.target && e.target.id === "randModal") $("#randModal").classList.remove("on"); };
+$("#rPoolFill").onclick = fillPoolFromPrompt;
+$("#rMustBtn").onclick = function(){ rAdd("must", $("#rMustAdd").value); $("#rMustAdd").value = ""; };
+$("#rPoolBtn").onclick = function(){ rAdd("pool", $("#rPoolAdd").value); $("#rPoolAdd").value = ""; };
+[["rMustAdd","must"],["rPoolAdd","pool"]].forEach(function(pair){
+  const el = $("#" + pair[0]);
+  el.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); rAdd(pair[1], el.value); el.value = ""; }
+  });
+});
+$("#rRoll").onclick = function(){
+  randRead();
+  const base = payload(true);
+  if (!String(base.prompt||"").trim()) { $("#rPrev").textContent = "提示词是空的 —— 先去选词台选词"; return; }
+  const wasOn = RAND.on; RAND.on = true;
+  const b2 = applyRand(JSON.parse(JSON.stringify(base)), 0);
+  RAND.on = wasOn;
+  const rows = String(b2.prompt||"").split("\n");
+  const tail = rows.length > 1 ? rows[rows.length-1] : "";
+  const tm = tail.replace(/\(([^()]*?):([0-9.]+)\)/g, function(m0, tg, w){ const z = zhTag(tg); return (z || tg) + " " + w; });
+  $("#rPrev").textContent = "seed " + b2.seed + " · " + b2.steps + " 步 · CFG " + b2.cfg + " · " + b2.sampler + "\n" + (tail ? "追加行：" + tm : "（没有追加词）");
+};
+["rOn","rPick","rWOn","rWMin","rWMax","rWScope","rSOn","rSMin","rSMax","rCOn","rCMin","rCMax","rSeed"].forEach(function(id){
+  const el = $("#" + id); if(el) el.addEventListener(el.tagName === "SELECT" ? "change" : "change", randRead);
+});
+randSum();
+if (/(^|[?&])rand=1/.test(location.search)) openRand();
 </script>
 </body>
 </html>

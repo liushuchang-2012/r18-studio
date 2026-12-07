@@ -1,9 +1,9 @@
-# R18 Studio — Stable Diffusion 提示词工作台 + 出图台
+# SD Studio — Stable Diffusion 提示词工作台 + 出图台
 
 一个跑在本机的 Stable Diffusion WebUI 前端：左边按「魔导书」词表拼提示词（全中文、模块化、可拖拽），
 右边一键出图、看历史、看参数。不依赖任何云服务，全部走本机 `127.0.0.1:7860` 的 SD WebUI API。
 
-> 仅供成年人本地自用。生成内容的合规责任由使用者承担。
+> 纯本地工具，不联网、不上传任何东西。
 
 ---
 
@@ -20,6 +20,8 @@
 - 参考图（点击 / 拖入 / Ctrl+V）、LoRA 勾选与独立权重
 - 尺寸 / 重绘幅度 / 步数 / CFG / Seed / 构图 / 采样器、ADetailer 脸手、换脸、严格 LoRA
 - 本次结果 + 历史（卡片右上角收藏、**多选批量删除**、灯箱看参数与中文胶囊提示词）
+- 删除进**系统回收站**（SHFileOperation + FOF_ALLOWUNDO），删错还能找回；删掉的图同步从「本次结果」消失，不留读不到的卡片
+- **随机工作流**（顶栏 🎲）：「必定出现」和「随机池」都是中文胶囊，随机池首次打开自动用当前提示词填充；每张按区间重掷权重、随机抽词、随机种子 / 步数 / CFG，连出 N 张各不相同
 - 低清预览（约 1/4 时间先看构图）
 
 **换脸（可选）**
@@ -53,10 +55,10 @@
 
 ### 1) 拿到代码
 ```bash
-git clone https://github.com/<你的账号>/r18-studio.git
-cd r18-studio
+git clone https://github.com/<你的账号>/sd-studio.git
+cd sd-studio
 ```
-或者直接下 Release 里的 `r18-studio.zip` 解压。
+或者直接下 Release 里的 `sd-studio.zip` 解压。
 
 ### 2) 跑安装脚本（自动找 SD 目录、装依赖、生成 config.json）
 ```powershell

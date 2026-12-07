@@ -351,6 +351,36 @@ def faceswap_file(target_png, ref_b64):
             pass
 
 
+
+def to_recycle(path):
+    """把文件丢进 Windows 回收站（可还原）；失败返回 False。"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class SHFILEOPSTRUCTW(ctypes.Structure):
+            _fields_ = [("hwnd", wintypes.HWND),
+                        ("wFunc", wintypes.UINT),
+                        ("pFrom", wintypes.LPCWSTR),
+                        ("pTo", wintypes.LPCWSTR),
+                        ("fFlags", ctypes.c_ushort),
+                        ("fAnyOperationsAborted", wintypes.BOOL),
+                        ("hNameMappings", ctypes.c_void_p),
+                        ("lpszProgressTitle", wintypes.LPCWSTR)]
+
+        FO_DELETE = 3
+        FOF_SILENT = 0x0004
+        FOF_NOCONFIRMATION = 0x0010
+        FOF_ALLOWUNDO = 0x0040
+        FOF_NOERRORUI = 0x0400
+        flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI
+        op = SHFILEOPSTRUCTW(None, FO_DELETE, str(path) + "\0", None, flags, False, None, None)
+        res = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+        return res == 0 and not os.path.exists(path)
+    except Exception:
+        return False
+
+
 GRIM_CACHE = {}
 ASCII_TAG = re.compile(r"^[A-Za-z0-9 _:\-\[\]\(\)\.,!'/&+%*=<>{}$#@~|;?]+$")
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -636,7 +666,7 @@ def start_sd():
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "r18studio/2.0"
+    server_version = "sdstudio/2.1"
 
     def log_message(self, fmt, *a):
         pass
@@ -847,12 +877,19 @@ class H(BaseHTTPRequestHandler):
             name = os.path.basename(data.get("name", ""))
             fp = os.path.join(OUT, name)
             if os.path.isfile(fp):
-                try:
-                    os.remove(fp)
-                    if os.path.isfile(fp + ".json"):
-                        os.remove(fp + ".json")
-                except Exception as e:
-                    return self._send(500, {"error": str(e)})
+                ok_img = to_recycle(fp)
+                if not ok_img:
+                    try:
+                        os.remove(fp)
+                    except Exception as e:
+                        return self._send(500, {"error": str(e)})
+                if os.path.isfile(fp + ".json"):
+                    if not to_recycle(fp + ".json"):
+                        try:
+                            os.remove(fp + ".json")
+                        except Exception:
+                            pass
+                return self._send(200, {"ok": True, "recycled": bool(ok_img)})
             return self._send(200, {"ok": True})
 
         if p.path == "/api/generate":
