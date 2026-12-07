@@ -1,0 +1,9 @@
+config.json
+presets.json
+outputs/
+ref/
+__pycache__/
+*.pyc
+*.part
+.DS_Store
+Thumbs.db

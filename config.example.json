@@ -1,0 +1,8 @@
+{
+  "sd_dir": "",
+  "api": "http://127.0.0.1:7860",
+  "port": 7871,
+  "out_dir": "",
+  "archive_dir": "",
+  "venv_python": ""
+}

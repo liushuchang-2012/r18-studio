@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出图页 · Studio</title>
+<style>
+:root{
+  --bg:#fbfaf8;--bg2:#f6f4f0;--panel:#fff;--panel2:#f1eee8;
+  --line:#e7e3dc;--line2:#d6d0c6;--txt:#17140f;--dim:#57514a;--dim2:#8d867c;
+  --acc:#b4552f;--acc-dim:#d8a68c;--ok:#2f7d55;--err:#b23a2e;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:13.5px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+header{height:56px;display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--panel);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;letter-spacing:.2px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--acc);display:block}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
+  padding:3px 10px;font-size:11.5px;background:var(--panel)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim2)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--err)} .dot.busy{background:#c08a1e}
+button{font:inherit;cursor:pointer;border-radius:8px}
+.ghost{background:var(--panel);border:1px solid var(--line2);color:var(--txt);height:28px;padding:0 11px;font-size:12px}
+.ghost:hover{border-color:var(--acc-dim)}
+.primary{background:var(--acc);color:#fff;border:0;height:40px;font-size:13.5px;font-weight:600}
+.primary:disabled{opacity:.55}
+main{display:grid;grid-template-columns:300px 1fr;gap:0;height:calc(100vh - 56px)}
+aside{width:318px;flex:none;border-right:1px solid var(--line);background:var(--bg2);overflow-y:auto;padding:14px 16px 12px}
+.sec{margin-bottom:16px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.sec-h h2{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.sizes button{background:var(--panel);border:1px solid var(--line2);height:26px;padding:0 9px;font-size:11.5px}
+.sizes button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.field{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--dim);margin:9px 0 3px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=number],select{height:30px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);
+  padding:0 8px;font-size:12px;color:var(--txt);width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbl{font-size:10.5px;color:var(--dim2);margin-bottom:3px;display:block}
+label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.sec:last-of-type{margin-bottom:86px}
+.foot{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:10px 0 12px;margin:0;box-shadow:0 -6px 12px #00000008}
+.prog{height:4px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:9px 0 6px}
+.prog b{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.stat{font-size:11px;color:var(--dim2);display:flex;justify-content:space-between}
+.stage{overflow-y:auto;padding:0}
+.tabs{display:flex;align-items:center;gap:6px;padding:12px 20px;border-bottom:1px solid var(--line);
+  background:var(--panel);position:sticky;top:0;z-index:10}
+.tab{background:transparent;border:0;padding:5px 11px;border-radius:7px;font-size:12.5px;color:var(--dim)}
+.tab.on{background:var(--acc);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:16px 20px 30px}
+.card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.card .im{position:relative;aspect-ratio:3/4;background:var(--panel2);display:block}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card{position:relative}
+.card .favb{position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;border-radius:50%;border:1px solid #0000001a;background:#ffffffd9;color:#8a857c;font-size:14px;line-height:1;cursor:pointer;backdrop-filter:blur(2px)}
+.card.selmode .im { outline: 1px dashed var(--line2); outline-offset: -1px; }
+.card .ck { position:absolute; top:6px; left:6px; width:20px; height:20px; border-radius:6px;
+  background:#ffffffdd; border:1px solid var(--line2); display:flex; align-items:center;
+  justify-content:center; font-size:12px; color:var(--acc); z-index:3; cursor:pointer; }
+.card.picked { box-shadow:0 0 0 2px var(--acc) inset; border-radius:10px; }
+.card .favb.on{color:#c8952a;border-color:#c8952a66;background:#fff}
+.card .liveskel{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#2a2a2e 0 14px,#232327 14px 28px);overflow:hidden}
+.card .liveskel i{position:absolute;left:0;bottom:0;height:100%;display:block;background:linear-gradient(180deg,#3a3a42,#2b2b31);opacity:.7;transition:width .4s linear}
+.card.live{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.card.live .im img{opacity:.92}
+.card .livebadge{position:absolute;left:6px;top:6px;z-index:2;background:#000000b3;color:#fff;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:6px;letter-spacing:.02em}
+.card .favb:hover{background:#fff;color:var(--acc)}
+.pchips{display:flex;flex-wrap:wrap;gap:4px}
+.pchips .pc{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;font-size:11px;color:var(--txt)}
+.pchips.neg .pc{color:#8a5b52;border-color:#e6d5d0}
+.pchips .pc i{font-style:normal;font-size:9.5px;color:var(--dim2)}
+.card .meta{font-size:10.5px;color:var(--dim2);padding:6px 8px;display:flex;justify-content:space-between;gap:4px}
+.card .meta b{color:var(--acc);font-weight:600}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;
+  color:var(--dim2);background:var(--panel2);text-align:center;padding:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim2);font-size:12px;padding:50px 0}
+#lb{position:fixed;inset:0;background:#fff;display:none;grid-template-columns:minmax(0,1fr) 390px;z-index:60}
+#lb.on{display:grid}
+#lb .imwrap{position:relative;display:flex;align-items:center;justify-content:center;background:#faf9f7;padding:20px}
+#lb img{max-width:calc(100% - 108px);max-height:calc(100vh - 40px);object-fit:contain;border-radius:6px}
+#lb .side{border-left:1px solid var(--line);padding:16px;overflow-y:auto}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv span:first-child{color:var(--dim2)}
+.kv span:last-child{max-width:190px;text-align:right;word-break:break-all}
+.acts{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:52px;border-radius:10px;z-index:4;
+  background:#ffffffd0;border:1px solid var(--line2);font-size:16px;color:var(--dim)}
+.nav.prev{left:16px} .nav.next{right:16px}
+.close{position:absolute;top:10px;right:14px;background:#fff;border:1px solid var(--line2);width:28px;height:28px;font-size:14px}
+
+.drop{position:relative;border:1px dashed var(--line2);border-radius:10px;background:#fff;min-height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:.15s}
+.drop:hover{border-color:var(--acc-dim)}
+.drop .ph{color:var(--dim2);font-size:12px;text-align:center;padding:0 10px}
+.drop img{width:100%;height:100%;max-height:150px;object-fit:contain;display:block}
+.refbar{display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:18px;font-size:11px;color:var(--dim2)}
+.refbar .link{background:none;border:0;color:var(--acc);cursor:pointer;font-size:11px;padding:0}
+.lora-tools{display:flex;gap:6px;margin-bottom:8px}
+.loras{max-height:120px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.loras .lora{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line)}
+.loras .lora:last-child{border-bottom:0}
+.loras .lora span{flex:1;font-size:12px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loras .lora .w{width:52px;height:24px;font-size:12px;padding:0 4px}
+.ck{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.mini{height:24px;padding:0 8px;font-size:11px;border:1px solid var(--line2);background:#fff;border-radius:6px;cursor:pointer;color:var(--dim)}
+.mini:hover{border-color:var(--acc-dim);color:var(--acc)}
+
+.lora-tools input{min-width:0}
+.lora-tools .mini{flex:none;white-space:nowrap}
+.loras .lora span{min-width:0}
+.loras .lora .w{flex:none;margin-right:2px}
+.loras{padding-right:2px}
+.card,.grid{min-width:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i><span>出图页</span></div>
+  <div class="chip"><span class="dot" id="dot"></span><b id="sdState">检测中</b></div>
+  <select id="modelSel" style="width:280px;height:28px;padding:0 22px 0 9px;font-size:11.5px"></select>
+  <span class="spacer"></span>
+  <button class="ghost" onclick="location.href='/index.html'">← 回选词台</button>
+  <button class="ghost" id="btnOpen">打开目录</button>
+</header>
+
+<main>
+  <aside>
+    <div class="sec">
+      <div class="sec-h"><h2>模式</h2></div>
+      <div class="row">
+        <button class="ghost" data-mode="img2img" id="m-i">参考图重绘</button>
+        <button class="ghost" data-mode="txt2img" id="m-t">纯文生图</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>参考图</h2><span class="t" id="refState">无参考图</span></div>
+      <div class="drop" id="drop">
+        <div class="ph">点击 / 拖入 / <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴</div>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden />
+      <div class="refbar">
+        <button class="link" id="btnClearRef" style="display:none">移除参考图</button>
+        <span id="refDim"></span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>LoRA</h2><span class="t" id="loraCount"></span></div>
+      <div class="lora-tools">
+        <input type="text" id="loraSearch" placeholder="搜索 LoRA…" style="margin:0;flex:1" />
+        <button class="mini" id="loraWeight">全部 0.7</button>
+        <button class="mini" id="loraClear">清空</button>
+      </div>
+      <div class="loras" id="loras"><div class="empty">载入中…</div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><h2>尺寸</h2></div>
+      <div class="row sizes" id="sizes">
+        <button data-w="512" data-h="768">竖 512×768</button>
+        <button data-w="768" data-h="512">横 768×512</button>
+        <button data-w="640" data-h="640">方 640×640</button>
+      </div>
+      <div class="grid3" style="margin-top:8px">
+        <div><span class="lbl">宽</span><input type="number" id="w" min="256" max="1024" step="64"></div>
+        <div><span class="lbl">高</span><input type="number" id="h" min="256" max="1024" step="64"></div>
+        <div><span class="lbl">张数</span>
+          <select id="count" title="选「∞ 一直跑」会一张接一张出，直到你按停止"><option>1</option><option>2</option><option>3</option><option>4</option><option value="0">∞ 一直跑</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>采样</h2></div>
+      <div class="field"><span>重绘幅度</span><b id="denV">0.55</b></div>
+      <input type="range" id="den" min="0.30" max="0.95" step="0.01">
+      <div class="field"><span>迭代步数</span><b id="stepsV">12</b></div>
+      <input type="range" id="steps" min="6" max="30" step="1">
+      <div class="grid2" style="margin-top:8px">
+        <div><span class="lbl">CFG</span><input type="number" id="cfg" min="1" max="15" step="0.5"></div>
+        <div><span class="lbl">Seed</span><input type="number" id="seed" step="1"></div>
+      </div>
+      <div style="margin-top:8px"><span class="lbl">构图</span>
+        <select id="frame">
+          <option value="">跟随提示词</option>
+          <option value="close">特写（脸大）</option>
+          <option value="upper">上半身</option>
+          <option value="half">半身（到腿）</option>
+          <option value="full">全身</option>
+        </select>
+      </div>
+      <div style="margin-top:8px"><span class="lbl">采样器</span>
+        <select id="sampler">
+          <option>DPM++ 2M Karras</option><option>DPM++ 2M</option>
+          <option>Euler a</option><option>Euler</option><option>UniPC</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>ADetailer / 换脸</h2></div>
+      <div class="row">
+        <label class="ck"><input type="checkbox" id="adFace" checked> 脸</label>
+        <label class="ck"><input type="checkbox" id="adHand"> 手</label>
+        <label class="ck"><input type="checkbox" id="expand"> 换脸</label>
+        <label class="ck"><input type="checkbox" id="strict"> 严格 LoRA</label>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="prog"><b id="bar"></b></div>
+      <div class="stat"><span id="stat">就绪</span><span id="eta"></span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="go" style="flex:1">生成</button>
+        <button class="ghost" id="stop" style="height:40px">■ 停止</button>
+      </div>
+      <button class="ghost" id="prev" style="width:100%;margin-top:6px">低清预览（看构图）</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="tabs">
+      <button class="tab on" data-tab="result">本次结果 <b id="nResult">0</b></button>
+      <button class="tab" data-tab="history">历史 <b id="nHist">0</b></button>
+      <span class="spacer" style="flex:1"></span>
+      <button class="ghost" id="onlyFav">只看收藏</button>
+      <button class="ghost" id="selMode">多选</button>
+      <button class="ghost" id="selAll" style="display:none">全选</button>
+      <button class="ghost" id="selDel" style="display:none;color:#b23a2e">删除所选(0)</button>
+      <button class="ghost" id="reload">刷新</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<div id="lb">
+  <div class="imwrap">
+    <button class="nav prev" id="lbPrev">‹</button>
+    <img id="lbImg" alt="">
+    <button class="nav next" id="lbNext">›</button>
+    <button class="close" id="lbClose">×</button>
+  </div>
+  <div class="side">
+    <div class="sec-h"><h2>图像信息</h2></div>
+    <div id="lbMeta"></div>
+    <div class="acts">
+      <button class="ghost" id="lbReuse">复用参数</button>
+      <button class="ghost" id="lbFav">☆ 收藏</button>
+      <a class="ghost" id="lbDl" download style="display:inline-flex;align-items:center;text-decoration:none">下载</a>
+      <button class="ghost" id="lbDel">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const S = { mode: "img2img", ref: "", job: null, result: [], history: [], tab: "result", lb: 0, favOnly: false, sel: false, picked: new Set() };
+const KEY = "studio.v5";
+function P() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function save() {
+  const d = P();
+  d.den = $("#den").value; d.steps = $("#steps").value;
+  d.w = $("#w").value; d.h = $("#h").value; d.cfg = $("#cfg").value;
+  d.sampler = $("#sampler").value; d.seed = $("#seed").value; d.frame = $("#frame").value;
+  d.adFace = $("#adFace").checked; d.adHand = $("#adHand").checked;
+  d.expand = $("#expand").checked; d.strict = $("#strict").checked;
+  d.mode = S.mode;
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function load() {
+  const d = P();
+  S.mode = d.mode || "img2img"; S.ref = d.ref || "";
+  $("#den").value = d.den ?? 0.55; $("#steps").value = d.steps ?? 12;
+  $("#w").value = d.w ?? 512; $("#h").value = d.h ?? 768; $("#cfg").value = d.cfg ?? 7;
+  $("#seed").value = d.seed ?? -1; $("#frame").value = d.frame ?? "";
+  $("#sampler").value = d.sampler || "DPM++ 2M Karras";
+  $("#adFace").checked = d.adFace !== false; $("#adHand").checked = !!d.adHand;
+  $("#expand").checked = !!d.expand; $("#strict").checked = !!d.strict;
+  syncSel(); syncLabels();
+  if (window.renderRef) renderRef();
+}
+function syncSel() {
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b.dataset.mode === S.mode));
+  document.querySelectorAll(".sizes button").forEach(b => {
+    b.classList.toggle("on", +b.dataset.w === +$("#w").value && +b.dataset.h === +$("#h").value);
+  });
+}
+function syncLabels() { $("#denV").textContent = (+$("#den").value).toFixed(2); $("#stepsV").textContent = $("#steps").value; }
+["den", "steps", "w", "h", "cfg", "seed", "sampler", "frame", "adFace", "adHand", "expand", "strict", "count"]
+  .forEach(id => { $("#" + id).addEventListener("input", () => { syncLabels(); syncSel(); save(); }); });
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; syncSel(); save(); });
+document.querySelectorAll(".sizes button").forEach(b => b.onclick = () => {
+  $("#w").value = b.dataset.w; $("#h").value = b.dataset.h; syncSel(); save();
+});
+$("#btnOpen").onclick = () => fetch("/api/open", { method: "POST" });
+$("#modelSel").onchange = async e => {
+  await fetch("/api/checkpoint", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: e.target.value }) });
+  toast("已切模型");
+};
+async function refreshStatus() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    const on = s.online === true || s.state === "online";
+    $("#dot").className = "dot " + (on ? "ok" : s.state === "starting" ? "busy" : "bad");
+    $("#sdState").textContent = on ? "SD 在线" : (s.state === "starting" ? "SD 启动中" : "SD 离线");
+    const sel = $("#modelSel");
+    if (s.model && sel.dataset.cur !== s.model) {
+      sel.dataset.cur = s.model;
+      const r = await (await fetch("/api/models")).json();
+      const items = (r.items || []).map(m => typeof m === "string" ? m : (m.title || m.name));
+      sel.innerHTML = items.map(m => `<option${m === s.model ? " selected" : ""}>${m}</option>`).join("") || `<option>${s.model}</option>`;
+    }
+  } catch (e) {}
+}
+function toast(t) { const d = document.createElement("div"); d.textContent = t;
+  d.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;border:1px solid var(--line2);border-radius:9px;padding:8px 14px;font-size:12px;z-index:99;box-shadow:0 6px 20px #0000001a";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+function cardHTML(it) {
+  const name = it.file || it.name || it;
+  const meta = it.meta || {};
+  return `<div class="card${S.sel ? " selmode" : ""}${S.picked && S.picked.has(name) ? " picked" : ""}" data-file="${name}">
+    ${S.sel ? `<span class="ck" data-pick="${name}">${S.picked && S.picked.has(name) ? "✓" : ""}</span>` : ""}
+    <a class="im" data-open="${name}"><img data-file="${name}" alt=""></a>
+    <button class="favb ${meta.fav ? "on" : ""}" data-fav="${name}" title="收藏">${meta.fav ? "★" : "☆"}</button>
+    <div class="meta"><span>seed ${meta.seed ?? "—"}</span><b>${meta.steps ? meta.steps + "步" : ""}</b></div>
+  </div>`;
+}
+function liveCardHTML() {
+  const pct = Math.max(0, Math.min(100, Math.round(S.livePct || 0)));
+  const inner = S.live
+    ? `<img alt="" src="${S.live}">`
+    : `<div class="liveskel"><i style="width:${pct}%"></i></div>`;
+  return `<div class="card live">
+    <a class="im">${inner}<span class="livebadge">生成中 ${pct}%</span></a>
+    <div class="meta"><span>正在画这一张</span><b>${pct}%</b></div>
+  </div>`;
+}
+function fillImgs() {
+  document.querySelectorAll("img[data-file]").forEach(img => {
+    const n = img.dataset.file;
+    img.onerror = () => {
+      const p = document.createElement("div"); p.className = "ph"; p.textContent = "读不到 · 点刷新";
+      img.parentElement.appendChild(p); img.remove();
+    };
+    const want = "/files/" + encodeURIComponent(n);
+    if (img.dataset.src !== want) { img.dataset.src = want; img.src = want; }
+  });
+}
+function togglePick(name) {
+  if (!S.picked) S.picked = new Set();
+  if (S.picked.has(name)) S.picked.delete(name); else S.picked.add(name);
+  const n = S.picked.size;
+  const d = $("#selDel"); if (d) { d.textContent = "删除所选(" + n + ")"; d.style.display = S.sel ? "" : "none"; }
+  renderGrid();
+}
+function setSelMode(on) {
+  S.sel = on;
+  if (!on) S.picked = new Set();
+  $("#selMode").textContent = on ? "退出多选" : "多选";
+  $("#selAll").style.display = on ? "" : "none";
+  $("#selDel").style.display = on ? "" : "none";
+  $("#selDel").textContent = "删除所选(0)";
+  renderGrid();
+}
+async function deletePicked() {
+  const names = [...(S.picked || [])];
+  if (!names.length) { toast("先勾选要删的图"); return; }
+  if (!confirm("删除 " + names.length + " 张图？不可恢复")) return;
+  let ok = 0;
+  for (const nm of names) {
+    try {
+      const r = await (await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm }) })).json();
+      if (r.ok !== false) ok++;
+    } catch (e) {}
+  }
+  S.picked = new Set();
+  S.result = (S.result || []).filter(x => !names.includes(x.file || x.name || x));
+  await loadHistory();
+  renderGrid();
+  $("#nResult").textContent = S.result.length;
+  const d = $("#selDel"); if (d) d.textContent = "删除所选(0)";
+  toast("已删除 " + ok + " 张");
+}
+function renderGrid() {
+  const g = $("#grid");
+  const list = S.tab === "result" ? S.result : S.history;
+  const arr = S.favOnly ? list.filter(x => (x.meta || {}).fav) : list;
+  const live = (S.tab === "result" && (S.live || S.job)) ? liveCardHTML() : "";
+  if (!arr.length && !live) { g.innerHTML = '<div class="empty">' + (S.tab === "result" ? "本次还没有图 —— 左边点生成" : "还没有历史") + '</div>'; return; }
+  g.innerHTML = live + arr.map(cardHTML).join("");
+  fillImgs();
+  g.querySelectorAll("[data-open]").forEach(a => a.onclick = () => {
+    if (S.sel) { togglePick(a.dataset.open); return; }
+    openLb(a.dataset.open);
+  });
+  g.querySelectorAll("[data-pick]").forEach(c => c.onclick = (e) => { e.preventDefault(); e.stopPropagation(); togglePick(c.dataset.pick); });
+  g.querySelectorAll("[data-fav]").forEach(b => b.onclick = async (e) => {
+    e.stopPropagation(); e.preventDefault();
+    const nm = b.dataset.fav;
+    try {
+      const cur = [...S.result, ...S.history].some(x => (x.file || x.name || x) === nm && x.meta && x.meta.fav);
+      const r = await (await fetch("/api/favorite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm, fav: !cur }) })).json();
+      [...S.result, ...S.history].forEach(x => {
+        if ((x.file || x.name || x) === nm) { x.meta = x.meta || {}; x.meta.fav = !!r.fav; }
+      });
+      b.textContent = r.fav ? "★" : "☆"; b.classList.toggle("on", !!r.fav);
+      toast(r.fav ? "已收藏" : "取消收藏");
+    } catch (err) { toast("收藏失败"); }
+  });
+}
+async function loadHistory() {
+  try {
+    const r = await (await fetch("/api/gallery?limit=200")).json();
+    S.history = r.items || [];
+  } catch (e) { S.history = []; }
+  $("#nHist").textContent = S.history.length;
+  if (S.tab === "history") renderGrid();
+}
+$("#selMode").onclick = () => setSelMode(!S.sel);
+$("#selAll").onclick = () => {
+  if (!S.picked) S.picked = new Set();
+  const list = S.tab === "result" ? S.result : S.history;
+  const arr = S.favOnly ? list.filter(x => (x.meta || {}).fav) : list;
+  const all = arr.every(x => S.picked.has(x.file || x.name || x));
+  if (all) S.picked = new Set(); else arr.forEach(x => S.picked.add(x.file || x.name || x));
+  renderGrid();
+  $("#selDel").textContent = "删除所选(" + S.picked.size + ")";
+};
+$("#selDel").onclick = deletePicked;
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  S.tab = b.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  if (S.tab === "history") loadHistory(); else renderGrid();
+});
+$("#reload").onclick = () => { document.querySelectorAll("img[data-file]").forEach(i => { i.dataset.src = ""; i.src = ""; }); loadHistory(); renderGrid(); };
+$("#onlyFav").onclick = () => { S.favOnly = !S.favOnly; $("#onlyFav").style.borderColor = S.favOnly ? "var(--acc)" : ""; renderGrid(); };
+
+function toChips(txt) {
+  return String(txt || "").split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(x => {
+    let tag = x, w = 1;
+    const m = x.match(/^\((.*):([0-9.]+)\)$/);
+    if (m) { tag = m[1]; w = parseFloat(m[2]); }
+    const zh = (window.ZHMAP && window.ZHMAP[tag.toLowerCase().trim()]) || "";
+    return `<span class="pc" title="${tag.replace(/"/g,"&quot;")}">${zh || tag}${Math.abs(w-1)>0.001?`<i>${w}</i>`:""}</span>`;
+  }).join("");
+}
+function kb(meta) {
+  const rows = [
+    ["文件", meta.__file], ["seed", meta.seed], ["尺寸", meta.width && meta.height ? meta.width + "×" + meta.height : ""],
+    ["模式", meta.mode], ["采样", meta.steps ? meta.steps + " 步 / CFG " + meta.cfg : ""],
+    ["重绘", meta.denoise], ["模型", meta.model], ["LoRA", (meta.loras || []).map(l => l.name + ":" + l.weight).join(", ")],
+    ["换脸", meta.faceswap === undefined ? "" : (meta.faceswap ? "是" : "否")], ["时间", meta.created]
+  ].filter(r => r[1] !== undefined && r[1] !== "" && r[1] !== null);
+  return rows.map(r => `<div class="kv"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+}
+function curList() { const l = S.tab === "result" ? S.result : S.history; return S.favOnly ? l.filter(x => (x.meta || {}).fav) : l; }
+function openLb(name) {
+  const list = curList(); const i = list.findIndex(x => (x.file || x.name || x) === name); if (i < 0) return;
+  S.lb = i; showLb();
+}
+function showLb() {
+  const list = curList(); const it = list[S.lb]; if (!it) return;
+  const name = it.file || it.name || it; const meta = Object.assign({ __file: name }, it.meta || {});
+  $("#lb").classList.add("on");
+  $("#lbImg").src = "/files/" + encodeURIComponent(name) + "?v=" + Date.now();
+  $("#lbMeta").innerHTML = kb(meta) + (meta.prompt ? `<div class="kv" style="display:block"><span style="display:block;margin-bottom:5px">正向</span><div class="pchips">${toChips(meta.prompt)}</div></div>` : "")
+    + (meta.negative ? `<div class="kv" style="display:block"><span style="display:block;margin:8px 0 5px">负向</span><div class="pchips neg">${toChips(meta.negative)}</div></div>` : "");
+  $("#lbDl").href = "/files/" + encodeURIComponent(name);
+  const img = $("#lbImg");
+  img.onload = () => {
+    const wrap = img.parentElement, wr = wrap.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    const left = ir.left - wr.left, right = wr.right - ir.right;
+    const pv = $(".nav.prev"), nx = $(".nav.next");
+    if (pv) pv.style.left = Math.max(6, left - 52) + "px";
+    if (nx) nx.style.right = Math.max(6, right - 52) + "px";
+  };
+  S.lbName = name; S.lbMeta = meta;
+  $("#lbFav").textContent = (meta.fav ? "★ 已收藏" : "☆ 收藏");
+}
+$("#lbClose").onclick = () => $("#lb").classList.remove("on");
+$("#lbPrev").onclick = () => { const l = curList(); S.lb = (S.lb - 1 + l.length) % l.length; showLb(); };
+$("#lbNext").onclick = () => { const l = curList(); S.lb = (S.lb + 1) % l.length; showLb(); };
+$("#lbDel").onclick = async () => {
+  if (!confirm("删除这张图？")) return;
+  await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: S.lbName }) });
+  $("#lb").classList.remove("on"); loadHistory(); renderGrid();
+};
+$("#lbFav").onclick = async () => {
+  const cur = !!(S.lbMeta && S.lbMeta.fav);
+  const r = await (await fetch("/api/favorite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: S.lbName, fav: !cur }) })).json();
+  toast(r.fav ? "已收藏" : "取消收藏");
+  if (S.lbMeta) S.lbMeta.fav = !!r.fav;
+  $("#lbFav").textContent = (r.fav ? "★ 已收藏" : "☆ 收藏");
+  loadHistory(); renderGrid();
+};
+$("#lbReuse").onclick = () => {
+  const m = S.lbMeta || {}; const d = P();
+  if (m.prompt) d.prompt = m.prompt;
+  if (m.negative) d.negative = m.negative;
+  if (m.steps) d.steps = m.steps;
+  if (m.cfg) d.cfg = m.cfg;
+  if (m.denoise) d.den = m.denoise;
+  if (m.width) d.w = m.width; if (m.height) d.h = m.height;
+  if (m.seed && m.seed > 0) d.seed = m.seed;
+  if (m.loras) d.loras = m.loras;
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  toast("参数已套用，回到选词台可继续改词"); load();
+};
+document.addEventListener("keydown", e => {
+  if (!$("#lb").classList.contains("on")) return;
+  if (e.key === "Escape") $("#lb").classList.remove("on");
+  if (e.key === "ArrowLeft") $("#lbPrev").click();
+  if (e.key === "ArrowRight") $("#lbNext").click();
+});
+
+fetch("/api/tagzh").then(r => r.json()).then(j => { window.ZHMAP = j.map || j; }).catch(() => {});
+
+/* ================= 参考图 / LoRA（出图页自带） ================= */
+const LORA = { items: [], sel: {} };
+
+function loraList() {
+  return Object.keys(LORA.sel).map(function (n) { return { name: n, weight: +LORA.sel[n] || 0.8 }; });
+}
+function loraSave() {
+  const d = P();
+  d.ref = S.ref || "";
+  d.loras = loraList();
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+
+function renderLoras() {
+  const box = $("#loras");
+  const q = ($("#loraSearch").value || "").toLowerCase().trim();
+  const list = LORA.items.filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
+  $("#loraCount").textContent = Object.keys(LORA.sel).length ? Object.keys(LORA.sel).length + " 个" : "";
+  if (!list.length) { box.innerHTML = '<div class="empty">没有匹配的 LoRA</div>'; return; }
+  box.innerHTML = list.map(function (n) {
+    const on = LORA.sel[n] != null;
+    const w = on ? LORA.sel[n] : 0.8;
+    return '<div class="lora' + (on ? " on" : "") + '" data-n="' + n + '">' +
+      '<label class="ck"><input type="checkbox" ' + (on ? "checked" : "") + '> <span></span></label>' +
+      '<input type="number" class="w" min="0" max="1.5" step="0.05" value="' + w + '"></div>';
+  }).join("");
+  box.querySelectorAll(".lora").forEach(function (row) {
+    const n = row.dataset.n;
+    row.querySelector("span").textContent = n;
+    row.querySelector('input[type=checkbox]').onchange = function (e) {
+      if (e.target.checked) { LORA.sel[n] = +(row.querySelector(".w").value) || 0.8; }
+      else { delete LORA.sel[n]; }
+      row.classList.toggle("on", e.target.checked);
+      loraSave();
+      $("#loraCount").textContent = Object.keys(LORA.sel).length ? Object.keys(LORA.sel).length + " 个" : "";
+    };
+    row.querySelector(".w").oninput = function (e) {
+      if (LORA.sel[n] != null) { LORA.sel[n] = +e.target.value || 0.8; loraSave(); }
+    };
+  });
+}
+
+async function loadLoras() {
+  try {
+    const r = await fetch("/api/loras");
+    const d = await r.json();
+    LORA.items = (d.items || []).map(function (x) { return typeof x === "string" ? x : (x.title || x.name); });
+  } catch (e) { LORA.items = []; }
+  const d = P();
+  (d.loras || []).forEach(function (l) { if (l && l.name) LORA.sel[l.name] = +l.weight || 0.8; });
+  renderLoras();
+}
+
+function renderRef() {
+  const drop = $("#drop");
+  if (S.ref) {
+    drop.innerHTML = '<img alt="" src="' + S.ref + '">';
+    const im = drop.querySelector("img");
+    im.onload = function () { $("#refDim").textContent = im.naturalWidth + "×" + im.naturalHeight; };
+    $("#btnClearRef").style.display = "";
+    $("#refState").textContent = "已选择";
+  } else {
+    drop.innerHTML = '<div class="ph">点击 / 拖入 / <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴</div>';
+    $("#btnClearRef").style.display = "none";
+    $("#refDim").textContent = "";
+    $("#refState").textContent = "无参考图";
+  }
+}
+
+function setRefFromFile(f) {
+  if (!f || !/^image\//.test(f.type)) return;
+  const fr = new FileReader();
+  fr.onload = function () { S.ref = fr.result; loraSave(); renderRef(); };
+  fr.readAsDataURL(f);
+}
+
+$("#drop").onclick = function () { $("#file").click(); };
+$("#file").onchange = function (e) { setRefFromFile(e.target.files[0]); };
+$("#drop").addEventListener("dragover", function (e) { e.preventDefault(); });
+$("#drop").addEventListener("drop", function (e) {
+  e.preventDefault();
+  setRefFromFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+});
+document.addEventListener("paste", function (e) {
+  const items = (e.clipboardData || {}).items || [];
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type && items[i].type.indexOf("image") === 0) { setRefFromFile(items[i].getAsFile()); break; }
+  }
+});
+$("#btnClearRef").onclick = function (e) { e.stopPropagation(); S.ref = ""; loraSave(); renderRef(); };
+$("#loraSearch").oninput = renderLoras;
+$("#loraWeight").onclick = function () { Object.keys(LORA.sel).forEach(function (n) { LORA.sel[n] = 0.7; }); loraSave(); renderLoras(); };
+$("#loraClear").onclick = function () { LORA.sel = {}; loraSave(); renderLoras(); };
+
+renderRef();
+loadLoras();
+
+/* ---------- 生成 ---------- */
+function isLoop() { return +$("#count").value === 0; }
+function payload(preview) {
+  const d = P();
+  const rows = (d.prompt || "").split("\n");
+  const prompt = rows.join("\n");
+  return {
+    mode: S.mode, image: S.ref || "", prompt: prompt, negative: d.negative || "",
+    loras: d.loras || [], denoise: +$("#den").value, steps: +$("#steps").value,
+    width: +$("#w").value, height: +$("#h").value, cfg: +$("#cfg").value,
+    sampler: $("#sampler").value, frame: $("#frame").value, seed: +$("#seed").value,
+    count: preview ? 1 : (isLoop() ? 1 : +$("#count").value),
+    ad_face: $("#adFace").checked, ad_hand: $("#adHand").checked,
+    faceswap: $("#expand").checked, strict: $("#strict").checked,
+    preview: !!preview, force: true
+  };
+}
+let timer = null;
+async function generate(preview) {
+  const body = payload(preview);
+  if (!body.prompt.trim()) { toast("提示词是空的 —— 先去选词台选词"); return; }
+  if (S.mode === "img2img" && !S.ref) { toast("参考图重绘需要参考图（在选词台选）"); return; }
+  $("#go").disabled = true; $("#stat").textContent = "提交中…";
+  if (!isLoop()) { S.result = []; S.acc = []; }
+  S.tab = "result"; renderGrid();
+  let r;
+  try {
+    r = await (await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  } catch (e) { toast("提交失败"); $("#go").disabled = false; return; }
+  if (r.error) { toast(r.error); $("#go").disabled = false; return; }
+  S.job = r.job;
+  if (r.est) $("#eta").textContent = "约 " + Math.round(r.est / 60) + " 分";
+  timer = setInterval(poll, 1000);
+}
+async function adoptJob() {
+  if (S.job) return;                       // 本页自己发的任务优先
+  let l = {};
+  try { l = await (await fetch("/api/latest")).json(); } catch (e) { return; }
+  if (!l.job) return;
+  if (l.state !== "running") {
+    // 跑完了的也接管结果，省得开着出图页白等
+    if (l.files && l.files.length && (!S.result || !S.result.length)) {
+      S.result = (l.files || []).map(f => ({ file: f, meta: { seed: (l.seeds || [])[0] } }));
+      S.tab = "result"; renderGrid(); $("#nResult").textContent = S.result.length;
+    }
+    return;
+  }
+  S.job = l.job; S.tab = "result"; S.loopStop = false;
+  $("#go").disabled = true;
+  renderGrid();
+  if (timer) clearInterval(timer);
+  timer = setInterval(poll, 1000);
+}
+setInterval(adoptJob, 2500);
+adoptJob();
+
+async function poll() {
+  if (!S.job) return;
+  let j = {};
+  try { j = await (await fetch("/api/job?id=" + S.job)).json(); } catch (e) { return; }
+  const done = j.done || 0, total = j.total || 1;
+  $("#bar").style.width = Math.round(done / total * 100) + "%";
+  let p = {};
+  try { p = await (await fetch("/api/progress?img=1")).json(); } catch (e) {}
+  const pr = (p.progress || 0);
+  const pctNow = Math.round(pr * 100);
+  if (p && p.current_image) {
+    const url = "data:image/png;base64," + p.current_image;
+    if (url !== S.live) { S.live = url; S.livePct = pctNow; renderGrid(); }
+    else if (Math.abs((S.livePct || 0) - pctNow) > 3) { S.livePct = pctNow; renderGrid(); }
+  } else if (Math.abs((S.livePct || 0) - pctNow) > 2) {
+    S.livePct = pctNow; renderGrid();
+  }
+  $("#stat").textContent = pr === 0 ? "加载 / 修细节…" : "采样 " + Math.round(pr * 100) + "%";
+  if (j.state === "finished" || j.state === "error" || j.state === "cancelled") {
+    clearInterval(timer); timer = null; S.job = null; $("#go").disabled = false;
+    if (S.live) { S.live = ""; S.livePct = 0; renderGrid(); }
+    $("#bar").style.width = "100%"; $("#stat").textContent = j.state === "error" ? (j.error || "失败") : "完成 " + done + " 张";
+    $("#eta").textContent = "";
+    if (j.files && j.files.length) {
+      const got = j.files.map(f => ({ file: f, meta: { seed: (j.seeds || [])[0] } }));
+      if (isLoop()) { S.acc = (S.acc || []).concat(got); S.result = S.acc.slice(); }
+      else S.result = got;
+      renderGrid(); loadHistory();
+    }
+    $("#nResult").textContent = S.result.length;
+    if (isLoop() && !S.loopStop && j.state === "finished") {
+      $("#stat").textContent = "∞ 循环中 · 已完成 " + S.result.length + " 张，接着出下一张…";
+      const sd = $("#seed");
+      if (sd && +sd.value >= 0) sd.value = +sd.value + 1;
+      setTimeout(() => { if (!S.loopStop && isLoop()) generate(false); }, 700);
+    } else if (S.loopStop) {
+      S.loopStop = false;
+      toast("循环已结束，共 " + S.result.length + " 张");
+    }
+  }
+}
+$("#go").onclick = () => generate(false);
+$("#prev").onclick = () => generate(true);
+{
+  const cnt = $("#count"), st = $("#stop");
+  const syncStop = () => { if (st) st.textContent = isLoop() ? "■ 结束循环" : "■ 停止"; };
+  if (cnt) cnt.onchange = syncStop;
+  syncStop();
+}
+$("#stop").onclick = async () => {
+  S.loopStop = true;
+  await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: S.job || "" }) });
+  toast("已请求停止");
+};
+
+load(); refreshStatus(); setInterval(refreshStatus, 8000); loadHistory();
+if (location.hash === "#history") { S.tab = "history"; document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === "history")); renderGrid(); }
+</script>
+</body>
+</html>
