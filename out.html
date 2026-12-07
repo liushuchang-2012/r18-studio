@@ -146,7 +146,7 @@ label.ck{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--di
 .grid2{gap:8px}
 #den,#steps{width:100%}
 .grid:empty{display:flex;align-items:center;justify-content:center}
-.grid:empty::after{content:"还没有图 —— 左边设好参数，点「生成」\A参考图重绘要先把参考图拖进来";white-space:pre;text-align:center;color:var(--dim2);font-size:12.5px;line-height:2.2;padding:40px 0}
+
 .rhint{font-size:11px;color:var(--dim2);margin:3px 0 2px;line-height:1.6}
 .rsec{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);margin:12px 0 4px;border-top:1px solid var(--line);padding-top:10px}
 .prow{display:grid;grid-template-columns:92px 58px 10px 58px minmax(0,1fr);align-items:center;gap:6px;margin:5px 0}
@@ -463,7 +463,6 @@ function dropName(nm){
 async function deletePicked() {
   const names = [...(S.picked || [])];
   if (!names.length) { toast("先勾选要删的图"); return; }
-  if (!confirm("删除 " + names.length + " 张图？不可恢复")) return;
   let ok = 0;
   for (const nm of names) {
     try {
@@ -484,7 +483,13 @@ function renderGrid() {
   const list = S.tab === "result" ? S.result : S.history;
   const arr = S.favOnly ? list.filter(x => (x.meta || {}).fav) : list;
   const live = (S.tab === "result" && (S.live || S.job)) ? liveCardHTML() : "";
-  if (!arr.length && !live) { g.innerHTML = '<div class="empty">' + (S.tab === "result" ? "本次还没有图 —— 左边点生成" : "还没有历史") + '</div>'; return; }
+  if (!arr.length && !live) {
+    const tip = S.tab === "result"
+      ? "还没有图 —— 左边设好参数，点「生成」\n参考图重绘要先把参考图拖进来"
+      : "还没有历史 —— 生成过的图会出现在这里";
+    g.innerHTML = '<div class="empty" style="white-space:pre-wrap;line-height:2">' + tip + '</div>';
+    return;
+  }
   g.innerHTML = live + arr.map(cardHTML).join("");
   fillImgs();
   g.querySelectorAll("[data-open]").forEach(a => a.onclick = () => {
@@ -579,7 +584,6 @@ $("#lbClose").onclick = () => $("#lb").classList.remove("on");
 $("#lbPrev").onclick = () => { const l = curList(); S.lb = (S.lb - 1 + l.length) % l.length; showLb(); };
 $("#lbNext").onclick = () => { const l = curList(); S.lb = (S.lb + 1) % l.length; showLb(); };
 $("#lbDel").onclick = async () => {
-  if (!confirm("删除这张图？")) return;
   try {
     await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: S.lbName }) });
   } catch (e) {}
@@ -753,14 +757,7 @@ async function adoptJob() {
   let l = {};
   try { l = await (await fetch("/api/latest")).json(); } catch (e) { return; }
   if (!l.job) return;
-  if (l.state !== "running") {
-    // 跑完了的也接管结果，省得开着出图页白等
-    if (l.files && l.files.length && (!S.result || !S.result.length)) {
-      S.result = (l.files || []).map(f => ({ file: f, meta: { seed: (l.seeds || [])[0] } }));
-      S.tab = "result"; renderGrid(); $("#nResult").textContent = S.result.length;
-    }
-    return;
-  }
+  if (l.state !== "running") return;   // 跑完的任务不再接管，否则删掉的图每 2.5s 被塞回「本次结果」
   S.job = l.job; S.tab = "result"; S.loopStop = false;
   $("#go").disabled = true;
   renderGrid();
